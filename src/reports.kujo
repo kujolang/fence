@@ -81,33 +81,35 @@ export func summarize(result, cfg) {
 }
 
 func zone_summary(zone_names, zone_files, viols) {
-    let zn = len(zone_names)
+    mut errors_by_zone = {}
+    mut warnings_by_zone = {}
+    mut v = 0
+    while v < len(viols) {
+        let zone = viols[v]["from_zone"]
+        let severity = viols[v]["severity"]
+        if type(zone) == "string" {
+            if severity == "error" {
+                errors_by_zone[zone] = dict_get(errors_by_zone, zone, 0) + 1
+            } else if severity == "warning" {
+                warnings_by_zone[zone] = dict_get(warnings_by_zone, zone, 0) + 1
+            }
+        }
+        v = v + 1
+    }
+
     mut out = []
     mut i = 0
-    while i < zn {
+    while i < len(zone_names) {
         let name = zone_names[i]
-        let files = dict_get(zone_files, name, 0)
-        let ze = count_zone(viols, name, "error")
-        let zw = count_zone(viols, name, "warning")
-        out = push(out, { "name": name, "files": files, "errors": ze, "warnings": zw })
+        out = push(out, {
+            "name": name,
+            "files": dict_get(zone_files, name, 0),
+            "errors": dict_get(errors_by_zone, name, 0),
+            "warnings": dict_get(warnings_by_zone, name, 0)
+        })
         i = i + 1
     }
     return out
-}
-
-func count_zone(viols, zone, severity) {
-    let n = len(viols)
-    mut c = 0
-    mut i = 0
-    while i < n {
-        if viols[i]["from_zone"] == zone {
-            if viols[i]["severity"] == severity {
-                c = c + 1
-            }
-        }
-        i = i + 1
-    }
-    return c
 }
 
 // ---- human renderer ----
