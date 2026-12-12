@@ -55,7 +55,9 @@ details and use failed status. Directory cycles or traversal failures abort the
 scan. Baseline and observed-graph generation refuse incomplete analysis.
 The `--base` value must be a shell-safe, unambiguous Git ref and may not start
 with `-`. Revision ranges, reflog selectors, repeated slashes, `.lock` suffixes,
-and trailing dots/slashes are rejected before Git runs.
+and trailing dots/slashes are rejected before Git runs. Fence disables Git lazy object fetching
+and remote transports. Fetch any missing base or objects before running a
+changed-only scan.
 
 ## `explain <path>`
 

@@ -6,13 +6,28 @@
 // filenames without quoting, line splitting, or whitespace trimming.
 
 
+// Use Git only for local metadata. Older Git versions also honor the transport
+// allowlist when they do not recognize GIT_NO_LAZY_FETCH.
+func inspect_git(args) {
+    let prefix = ["git", "--no-optional-locks", "--no-pager", "-c", "core.fsmonitor=false"]
+    let options = {
+        "timeout_ms": 30000,
+        "env": {"LC_ALL": "C", "GIT_NO_LAZY_FETCH": "1", "GIT_ALLOW_PROTOCOL": ""}
+    }
+    return spawn_process(concat(prefix, args), options)
+}
+
+func complete_git_result(result) {
+    return result.success && !result.timed_out && !result.stdout_truncated && !result.stderr_truncated
+}
+
 // True when the current working directory is inside a Git repo.
 export func is_git_repo() {
     if path_is_dir(".git") {
         return true
     }
-    let r = spawn_process(["git", "rev-parse", "--is-inside-work-tree"])
-    if r.success == true {
+    let r = inspect_git(["rev-parse", "--is-inside-work-tree"])
+    if complete_git_result(r) {
         return trim(r.stdout) == "true"
     }
     return false
@@ -20,8 +35,8 @@ export func is_git_repo() {
 
 // Current branch name, or "" when unavailable.
 export func current_branch() {
-    let r = spawn_process(["git", "rev-parse", "--abbrev-ref", "HEAD"])
-    if r.success == true {
+    let r = inspect_git(["rev-parse", "--abbrev-ref", "HEAD"])
+    if complete_git_result(r) {
         return trim(r.stdout)
     }
     return ""
@@ -62,13 +77,13 @@ export func changed_files(base) {
     }
 
     // Tracked changes vs base, plus staged/unstaged changes, plus untracked.
-    let diff = spawn_process(["git", "diff", "--name-only", "-z", base, "--"])
-    if diff.success == false || diff.stdout_truncated {
+    let diff = inspect_git(["diff", "--no-ext-diff", "--no-textconv", "--name-only", "-z", base, "--"])
+    if !complete_git_result(diff) {
         return mk_err("git diff failed or its output was truncated for base " + base + ". Verify the ref exists locally; in a shallow CI checkout, fetch the base branch with sufficient history before running Fence.", 4)
     }
-    let untracked = spawn_process(["git", "ls-files", "--others", "--exclude-standard", "-z"])
+    let untracked = inspect_git(["ls-files", "--others", "--exclude-standard", "-z"])
 
-    if untracked.success == false || untracked.stdout_truncated {
+    if !complete_git_result(untracked) {
         return mk_err("git ls-files failed or its output was truncated; cannot select a complete changed-file set", 4)
     }
     let files = sort(append_unique(parse_paths(diff.stdout), parse_paths(untracked.stdout)))
@@ -81,8 +96,8 @@ export func changed_count() {
     if is_git_repo() == false {
         return -1
     }
-    let diff = spawn_process(["git", "diff", "--name-only", "-z", "HEAD", "--"])
-    if diff.success == false || diff.stdout_truncated {
+    let diff = inspect_git(["diff", "--no-ext-diff", "--no-textconv", "--name-only", "-z", "HEAD", "--"])
+    if !complete_git_result(diff) {
         return -1
     }
     return len(parse_paths(diff.stdout))

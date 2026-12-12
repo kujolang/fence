@@ -150,6 +150,17 @@ G="$("$KUJO" run "$FENCE" -- check --changed-only --format json 2>/dev/null)"
 if [ "$F" = "$G" ]; then PASS=$((PASS+1)); else FAIL=$((FAIL+1)); echo "FAIL: full and changed-only reports agree"; fi
 git add .
 expect_exit 1 "$(run check --changed-only)" "changed-only staged quoted filename"
+mkdir "$WORK/offline-git"
+cat >"$WORK/offline-git/git" <<'SH'
+#!/bin/sh
+[ "${GIT_NO_LAZY_FETCH:-}" = 1 ] || exit 91
+[ "${GIT_ALLOW_PROTOCOL+x}:${GIT_ALLOW_PROTOCOL:-}" = x: ] || exit 92
+[ "$1" = --no-optional-locks ] || exit 93
+PATH="${PATH#*:}" exec git "$@"
+SH
+chmod +x "$WORK/offline-git/git"
+expect_exit 1 "$(PATH="$WORK/offline-git:$PATH" GIT_ALLOW_PROTOCOL=https run check --changed-only)" "changed-only Git subprocess stays offline"
+
 cd "$WORK" || exit 6
 
 # Git and the full walker use the same normalized source roots and scope.
