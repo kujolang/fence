@@ -1,5 +1,11 @@
 # Changelog
 
+## [1.1.1] - 2026-12-22
+
+- Keep changed-file inspection offline and align scan scope with bounded reads.
+- Count zones in one pass and verify release artifact contents against source hashes.
+- Verify release gates on Kujo 1.11.0.
+
 ## [1.1.0] - 2026-10-14
 
 - Inventory-backed snapshot analysis; incremental caches, policy governance, expanded import resolution, confined output publication, and deterministic integrity artifacts. Requires Kujo 1.4.0 or newer.
