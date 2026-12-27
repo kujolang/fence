@@ -1,0 +1,52 @@
+{
+  "before": {
+    "title": "Cart",
+    "source": "import { label } from '../database/cart.ts';\nexport const title = label;\n",
+    "version": "1.1.1",
+    "exit": 1,
+    "status": "failed",
+    "summary": {
+      "errors": 1,
+      "files_scanned": 3,
+      "ignored_violations": 0,
+      "imports_checked": 1,
+      "skipped_files": 0,
+      "violations": 1,
+      "warnings": 0
+    },
+    "violations": [
+      {
+        "confidence": "best_effort",
+        "file": "src/ui/Cart.ts",
+        "from_owner": "",
+        "from_zone": "ui",
+        "import": "../database/cart.ts",
+        "line": 1,
+        "message": "ui cannot depend on database",
+        "resolved": "src/database/cart.ts",
+        "rule": "zones.ui.cannot_depend_on includes database",
+        "severity": "error",
+        "suggestion": "Move database access behind a domain or service boundary.",
+        "to_owner": "",
+        "to_zone": "database"
+      }
+    ]
+  },
+  "after": {
+    "title": "Cart",
+    "source": "import { label } from '../domain/cart.ts';\nexport const title = label;\n",
+    "version": "1.1.1",
+    "exit": 0,
+    "status": "passed",
+    "summary": {
+      "errors": 0,
+      "files_scanned": 3,
+      "ignored_violations": 0,
+      "imports_checked": 1,
+      "skipped_files": 0,
+      "violations": 0,
+      "warnings": 0
+    },
+    "violations": []
+  }
+}
