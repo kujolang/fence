@@ -1,0 +1,53 @@
+{
+  "model_id": "eleven_v4",
+  "voice_id": "eXpIbVcVbLo8ZJQDlDnl",
+  "settings": {
+    "stability": 0.5
+  },
+  "bed_db": 0,
+  "duck_db": 7,
+  "attack_ms": 180,
+  "release_ms": 350,
+  "cues": [
+    {
+      "start": 0.1,
+      "end": 4.18,
+      "text": "Catch an agent’s shortcut before you merge it."
+    },
+    {
+      "start": 4.32,
+      "end": 8.33,
+      "text": "Fence checks imports against your team’s rules."
+    },
+    {
+      "start": 8.55,
+      "end": 13.35,
+      "text": "Here, the cart screen imports code straight from the database layer."
+    },
+    {
+      "start": 13.54,
+      "end": 16.12,
+      "text": "Fence flags line one."
+    },
+    {
+      "start": 16.28,
+      "end": 19.38,
+      "text": "And shows exactly which rule it broke."
+    },
+    {
+      "start": 19.52,
+      "end": 23.87,
+      "text": "Switch that import to the domain layer. Run the check again."
+    },
+    {
+      "start": 24.05,
+      "end": 29,
+      "text": "Zero violations. Now the reviewer can verify the fix."
+    },
+    {
+      "start": 29.22,
+      "end": 31.9,
+      "text": "Fence. Built with Kujo."
+    }
+  ]
+}

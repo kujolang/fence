@@ -1,0 +1,15 @@
+Catch an agent’s shortcut before you merge it.
+
+Fence checks imports against your team’s rules.
+
+Here, the cart screen imports code straight from the database layer.
+
+Fence flags line one.
+
+And shows exactly which rule it broke.
+
+Switch that import to the domain layer. Run the check again.
+
+Zero violations. Now the reviewer can verify the fix.
+
+Fence. Built with Kujo.
