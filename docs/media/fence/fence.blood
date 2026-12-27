@@ -1,0 +1,72 @@
+/// Dependency path with a retracting, striped barrier.
+namespace bloodshot.fence
+
+priv const BG: ui.Color = ui.Color.srgb(255u8, 255u8, 255u8, 1.0)
+priv const PAPER: ui.Color = ui.Color.srgb(0u8, 0u8, 0u8, 1.0)
+priv const INK: ui.Color = ui.Color.srgb(0u8, 0u8, 0u8, 1.0)
+priv const GRAPHITE: ui.Color = ui.Color.srgb(78u8, 78u8, 78u8, 1.0)
+priv const DIM: ui.Color = ui.Color.srgb(236u8, 236u8, 236u8, 1.0)
+
+priv fn panel(mut v: ui.View<bloodshot.PreviewMsg>, key: str, x: f32, y: f32, w: f32, h: f32, ink: ui.Color) {
+    let _ = bloodshot.draw_panel_spec(mut v, key, ui.Rect.new(x, y, w, h), bloodshot.PanelSpec { fill: ink })
+}
+
+@derive(Copy)
+pub struct Index { pub left: f32 }
+
+impl bloodshot.Painter for Index {
+    fn draw(r: Index, sample: bloodshot.Sample, mut stage: bloodshot.Stage, mut v: ui.View<bloodshot.PreviewMsg>) {
+        let t = sample.t_ns
+        let root = v.style(ui.Style { bg: .Some(BG) })
+        v.stack("root", ui.Box { style: root, w: ui.Sizing.Fill, h: ui.Sizing.Fill }) { mut v =>
+            let route = bloodshot.ramp(t,bloodshot.ms(90),bloodshot.ms(710))
+            let close = bloodshot.ramp(t,bloodshot.ms(1100),bloodshot.ms(620))
+            let travel = bloodshot.ramp(t,bloodshot.ms(700),bloodshot.ms(1510))
+            let impact = bloodshot.ramp(t,bloodshot.ms(2210),bloodshot.ms(280))
+            for j in 0..45 {
+                let x = 128.0 + j.to_f32()*16.0
+                panel(mut v,"rail$j",x,268.0,9.0,4.0,bloodshot.mix_color(BG,GRAPHITE,route))
+            }
+            panel(mut v,"source",98.0,238.0,64.0,64.0,INK)
+            panel(mut v,"sink",798.0,238.0,64.0,64.0,INK)
+            panel(mut v,"hollow",809.0,249.0,42.0,42.0,BG)
+            let tip = 163.0+288.0*travel-20.0*impact
+            panel(mut v,"trail",160.0,264.0,tip-160.0,12.0,INK)
+            panel(mut v,"head",tip-34.0,253.0,34.0,34.0,INK)
+            for i in 0..15 {
+                let y = 121.0+20.0*i.to_f32()
+                let k = if i < 7 { -1.0 } else { 1.0 }
+                let h = (1.0-close)*k*170.0
+                let color = bloodshot.mix_color(BG,INK,close)
+                panel(mut v,"slat$i",r.left-26.0,y+h*0.4,52.0,16.0,color)
+            }
+            panel(mut v,"stop",r.left-30.0,240.0,60.0,60.0,bloodshot.mix_color(BG,INK,close))
+            panel(mut v,"mark",r.left-20.0,265.0,40.0,10.0,BG)
+        }
+    }
+}
+priv fn index_scene() -> bloodshot.Scene<Index> needs { std.sys.Fs, bloodshot.TextHost } fails { bloodshot.Error } {
+    let seq = bloodshot.Seq.new()
+    let _ = seq.beat("Gate")
+    let end = bloodshot.ms(5000)
+    seq.seek(end)
+    let track = audio.sfx.Track.new(end, 48000u32)
+    track.add_harmonic_tick(0.24, 494.0, -0.25, -17.0)
+    track.add_anticipation_riser(0.88, 0.8, -24.0)
+    track.add_harmonic_tick(2.21, 196.0, 0.22, -15.0)
+    let path = "target/fence.wav"
+    bloodshot.write_wav_i16(path, track.master_clean(-21.5, -2.5))?
+    bloodshot.Scene<Index> {
+        title: "Fence", duration_ns: end, tl: seq.compile_timeline()?
+        spec: bloodshot.CanvasSpec { fps: bloodshot.Fps(24u32), ..bloodshot.CanvasSpec.hd1080p60() }
+        rig: Index { left: 480.0 }
+        audio: [bloodshot.AudioClip.single(path)]
+    }
+}
+pub fn main() -> u8 {
+    provide { bloodshot.FilmHost } {
+        try { bloodshot.run_cli(index_scene()?) } catch {
+            e => { std.sys.Stdio.eprintln(e.detail); 1u8 }
+        }
+    }
+}

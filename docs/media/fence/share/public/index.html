@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fence · Catch the shortcut before merge</title>
+<meta name="description" content="Trace a forbidden import to its source line and verify the fix.">
+<meta property="og:image" content="https://kujo-fence-58f0bc5.devio-digital.workers.dev/poster-mono.jpg">
+<style>
+@font-face{font-family:"Departure Mono";src:url(DepartureMono-Regular.woff2) format("woff2");font-weight:400;font-display:swap}
+body{margin:0;background:white;color:black;font:16px/1.5 "Departure Mono",monospace}
+main{width:min(92vw,1160px,132vh);margin:4vh auto}
+header,footer,h1{display:flex;gap:1em;flex-wrap:wrap;align-items:center}
+h1{font-size:clamp(20px,3vw,30px);font-weight:400;gap:.55em;margin-right:auto}
+video{width:100%;aspect-ratio:16/9;display:block;background:white;border-block:2px solid black}
+video::cue{font-family:"Departure Mono",monospace;color:white;background:black}
+footer{margin-top:1.4em}
+span{margin-right:auto}
+a{color:black;text-underline-offset:5px}
+header a,a[download]{background:black;color:white;padding:.45em .85em;text-decoration:none}
+a:hover{text-decoration:underline}
+</style>
+<main>
+<header><h1><img src="K.svg" width="36" height="36" alt="">Kujo / Fence</h1><a href="https://github.com/kujolang/fence">Try Fence</a></header>
+<video controls playsinline preload="metadata" poster="poster-mono.jpg" src="Fence.mp4?v=mono" aria-label="Fence workflow demonstration">
+<track kind="captions" src="captions.vtt" srclang="en" label="English">
+</video>
+<footer><span>Fence 1.1.1 · Sample pull request</span>
+<a href="https://github.com/kujolang/fence/tree/main/docs/media/fence">Replay the demo</a>
+<a download href="Fence.mp4?v=mono">Download MP4</a></footer>
+</main>
+</html>
